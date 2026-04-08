@@ -3,10 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MLB Analyzer</title>
+    <title>MLB HR Predictor</title>
+    <style>
+        body { font-family: Arial, sans-serif; }  
+        /* Add your styles here */
+    </style>
 </head>
 <body>
-    <h1>Welcome to the MLB Analyzer</h1>
-    <p>Current Date and Time: 2026-04-08 12:35:08</p>
+    <h1>MLB Home Run Predictor</h1>
+    <form id="predictionForm">
+        <label for="lineups">Lineups:</label>
+        <textarea id="lineups" rows="5" cols="50"></textarea><br>
+        <label for="playerStats">Player Stats:</label>
+        <textarea id="playerStats" rows="5" cols="50"></textarea><br>
+        <label for="gameConditions">Game Conditions:</label>
+        <input type="text" id="gameConditions" /><br>
+        <input type="submit" value="Get Prediction" />
+    </form>
+    <div id="predictionResult"></div>
+    
+    <script>
+        document.getElementById('predictionForm').onsubmit = async function(event) {
+            event.preventDefault();
+            const lineups = document.getElementById('lineups').value;
+            const playerStats = document.getElementById('playerStats').value;
+            const gameConditions = document.getElementById('gameConditions').value;
+
+            const response = await callAPI(lineups, playerStats, gameConditions);
+            document.getElementById('predictionResult').innerText = response;
+        };
+
+        async function callAPI(lineups, playerStats, gameConditions) {
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ lineups, playerStats, gameConditions }),
+            });
+            return response.json();
+        }
+    </script>
 </body>
 </html>
