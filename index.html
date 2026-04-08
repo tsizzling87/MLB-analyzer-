@@ -5,44 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MLB HR Predictor</title>
     <style>
-        body { font-family: Arial, sans-serif; }  
-        /* Add your styles here */
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 800px; margin: auto; padding: 20px; }
+        .card { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+        .header { text-align: center; }
+        button { margin: 10px; padding: 10px; }
     </style>
 </head>
 <body>
-    <h1>MLB Home Run Predictor</h1>
-    <form id="predictionForm">
-        <label for="lineups">Lineups:</label>
-        <textarea id="lineups" rows="5" cols="50"></textarea><br>
-        <label for="playerStats">Player Stats:</label>
-        <textarea id="playerStats" rows="5" cols="50"></textarea><br>
-        <label for="gameConditions">Game Conditions:</label>
-        <input type="text" id="gameConditions" /><br>
-        <input type="submit" value="Get Prediction" />
-    </form>
-    <div id="predictionResult"></div>
-    
-    <script>
-        document.getElementById('predictionForm').onsubmit = async function(event) {
-            event.preventDefault();
-            const lineups = document.getElementById('lineups').value;
-            const playerStats = document.getElementById('playerStats').value;
-            const gameConditions = document.getElementById('gameConditions').value;
+<div class="container">
+    <h1 class="header">MLB HR Predictor</h1>
+    <button id="fetchGames">Fetch Games</button>
+    <div id="games"></div>
+</div>
+<script>
+    document.getElementById('fetchGames').addEventListener('click', function() {
+        fetch('/api/predict')
+            .then(response => response.json())
+            .then(data => {
+                renderGames(data);
+            })
+            .catch(error => console.error('Error fetching data:', error));
+    });
 
-            const response = await callAPI(lineups, playerStats, gameConditions);
-            document.getElementById('predictionResult').innerText = response;
-        };
-
-        async function callAPI(lineups, playerStats, gameConditions) {
-            const response = await fetch('/api/predict', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ lineups, playerStats, gameConditions }),
-            });
-            return response.json();
-        }
-    </script>
+    function renderGames(games) {
+        const gamesContainer = document.getElementById('games');
+        gamesContainer.innerHTML = '';
+        games.forEach(game => {
+            const gameCard = document.createElement('div');
+            gameCard.className = 'card';
+            gameCard.innerHTML = `<h2>${game.title}</h2><p>${game.description}</p>`;
+            gamesContainer.appendChild(gameCard);
+        });
+    }
+</script>
 </body>
 </html>
